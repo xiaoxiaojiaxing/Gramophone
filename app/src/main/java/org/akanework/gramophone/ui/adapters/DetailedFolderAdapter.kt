@@ -111,9 +111,11 @@ class DetailedFolderAdapter(
     private val liveData = if (isDetailed) mainActivity.reader.folderStructureFlow
     else mainActivity.reader.shallowFolderFlow
     private val dataFlow = liveData.combineTransform(fileNodePath) { rawRoot, path ->
-        // 挂入"质感文件存储"根节点（宿主配置的 WebDAV/OpenList 等存储空间）
+        // 挂入"质感文件存储"根节点（宿主配置的 WebDAV/OpenList 等存储空间）。
+        // Root.shared 复用缓存：每次发射重建 Root 会把整条目录链重新拉取，
+        // WebDAV 上是转场长时间空白的元凶之一。
         val root: FileNode = org.akanework.gramophone.plugin.MfNode.RootWrapper(
-            rawRoot, org.akanework.gramophone.plugin.MfNode.Root()
+            rawRoot, org.akanework.gramophone.plugin.MfNode.Root.shared
         )
         var item: FileNode? = null
         if (path != null) {
@@ -312,6 +314,28 @@ class DetailedFolderAdapter(
                 && oldList[oldItemPosition].songList.size == newList[newItemPosition].songList.size
     }
 
+    /**
+     * 转场绘制门闩：文件夹与歌曲两个适配器都报告"画完"后才恢复可见（调 [next]）。
+     *
+     * 两条防御（对应线上两个故障）：
+     * 1. 悬空监听直接覆盖，不再 throw IllegalStateException——慢列举未完成时
+     *    用户再次点击/返回会触发 "unexpected onFullyDrawnListener" 崩溃；
+     * 2. 5 秒兜底强制完成转场——WebDAV 等慢加载下 alpha=0 会让整页永久空白。
+     */
+    private fun armDrawGate(rv: MyRecyclerView, next: () -> Unit) {
+        val i = AtomicInteger(2)
+        val fire: () -> Unit = { if (i.decrementAndGet() == 0) next() }
+        songAdapter.onFullyDrawnListener = fire
+        folderAdapter.onFullyDrawnListener = fire
+        rv.postDelayed({
+            if (songAdapter.onFullyDrawnListener != null || folderAdapter.onFullyDrawnListener != null) {
+                songAdapter.onFullyDrawnListener = null
+                folderAdapter.onFullyDrawnListener = null
+                next()
+            }
+        }, 5000)
+    }
+
     private fun update(invertedDirection: Boolean, doUpdate: () -> Unit) {
         recyclerView.let {
             if (it == null) {
@@ -327,9 +351,6 @@ class DetailedFolderAdapter(
                 override fun onAnimationEnd(animation: Animation) {
                     it.alpha = 0f
                     it.itemAnimator = null
-                    val i = AtomicInteger(2)
-                    if (songAdapter.onFullyDrawnListener != null)
-                        throw IllegalStateException("unexpected onFullyDrawnListener")
                     val next = {
                         it.alpha = 1f
                         it.itemAnimator = DefaultItemAnimator()
@@ -340,12 +361,7 @@ class DetailedFolderAdapter(
                             )
                         )
                     }
-                    songAdapter.onFullyDrawnListener = {
-                        if (i.decrementAndGet() == 0) next()
-                    }
-                    folderAdapter.onFullyDrawnListener = {
-                        if (i.decrementAndGet() == 0) next()
-                    }
+                    armDrawGate(it, next)
                     doUpdate()
                 }
 
@@ -406,7 +422,6 @@ class DetailedFolderAdapter(
                                     it.alpha = 0f
 
                                     it.itemAnimator = null
-                                    val i = AtomicInteger(2)
                                     val next = {
                                         it.alpha = 1f
                                         it.itemAnimator = DefaultItemAnimator()
@@ -417,12 +432,7 @@ class DetailedFolderAdapter(
                                             )
                                         )
                                     }
-                                    songAdapter.onFullyDrawnListener = {
-                                        if (i.decrementAndGet() == 0) next()
-                                    }
-                                    folderAdapter.onFullyDrawnListener = {
-                                        if (i.decrementAndGet() == 0) next()
-                                    }
+                                    armDrawGate(it, next)
                                     val currentPath = fileNodePath.replayCache.firstOrNull() ?: return@withEndAction
                                     fileNodePath.emitOrDie(currentPath.subList(0, currentPath.size - 1))
                                 }

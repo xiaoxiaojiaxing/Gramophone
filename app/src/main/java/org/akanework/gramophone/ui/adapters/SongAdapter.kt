@@ -206,11 +206,17 @@ class SongAdapter(
     }
 
     override fun virtualTitleOf(item: MediaItem): String {
-        return "null"
+        return item.mediaMetadata.displayTitle?.toString()
+            ?: item.mediaMetadata.title?.toString()
+            ?: "?"
     }
 
     override fun titleOf(item: MediaItem): String? {
-        return if (showFileNames) item.getFile()?.name else super.titleOf(item)
+        // showFileNames 模式优先显示文件名；插件曲目 getFile() 可能为空
+        //（无 EXTRA_FILE），此时回退元数据标题，避免整行显示字面量 "null"。
+        return if (showFileNames)
+            item.getFile()?.name ?: super.titleOf(item)
+        else super.titleOf(item)
     }
 
     override fun onClick(item: MediaItem, position: Int) {
@@ -386,7 +392,10 @@ class SongAdapter(
         }
 
         override fun getFile(item: MediaItem): File {
-            return item.getFile()!!
+            // 插件曲目（质感文件存储）没有真实本地文件，getFile() 为 null；
+            // 用元数据标题 / mediaId 合成伪路径，保证按路径排序与弹窗不 NPE。
+            return item.getFile()
+                ?: File(item.mediaMetadata.displayTitle?.toString() ?: item.mediaId)
         }
 
         override fun getTitle(item: MediaItem): String {

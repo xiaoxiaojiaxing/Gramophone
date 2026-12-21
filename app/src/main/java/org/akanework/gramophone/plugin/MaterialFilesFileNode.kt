@@ -21,8 +21,10 @@ package org.akanework.gramophone.plugin
 
 import android.content.Context
 import android.net.Uri
+import android.os.Bundle
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import uk.akane.libphonograph.items.EXTRA_FILE
 import uk.akane.libphonograph.items.FileNode
 
 /** 播放器文件夹页中"质感文件存储"入口的显示名。 */
@@ -58,8 +60,12 @@ sealed class MfNode : FileNode {
             null
         }
 
-    protected fun songFor(e: MaterialFilesBridge.DirEntry): MediaItem =
-        MediaItem.Builder()
+    protected fun songFor(relPath: String, e: MaterialFilesBridge.DirEntry): MediaItem {
+        // EXTRA_FILE：播放器按"文件名"显示标题、按"路径"排序都读这个字段。
+        // 插件曲目没有真实本地文件，用存储内相对路径作伪路径——
+        // File(...).name 仍等于文件名，排序按目录内路径稳定有序。
+        val pseudoPath = if (relPath.isEmpty()) e.name else "$relPath/${e.name}"
+        return MediaItem.Builder()
             .setMediaId("mf_file:${e.uri}")
             .setUri(e.uri)
             .setRequestMetadata(MediaItem.RequestMetadata.Builder().setMediaUri(e.uri).build())
@@ -70,9 +76,11 @@ sealed class MfNode : FileNode {
                     .setIsPlayable(true)
                     .setIsBrowsable(false)
                     .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
+                    .setExtras(Bundle().apply { putString(EXTRA_FILE, pseudoPath) })
                     .build()
             )
             .build()
+    }
 
     /** 根包装节点：把"质感文件存储"挂在原始树根的 folderList 之前。 */
     class RootWrapper(private val inner: FileNode, private val mfRoot: MfNode) : FileNode {
@@ -95,6 +103,16 @@ sealed class MfNode : FileNode {
             if (loadedFolders.isNotEmpty() || loadedSongs.isNotEmpty()) return
             val storages = MaterialFilesBridge.listStorages(context)
             loadedFolders = storages.associate { it.name to Storage(it.id, it.name) }
+        }
+
+        companion object {
+            /**
+             * 跨 combineTransform 发射复用的单例根。
+             * 每次导航都重建 Root 会把"存储清单 → 根目录 → 逐级目录"
+             * 整条链路重新拉取一遍（WebDAV 上要几分钟），是转场长时间
+             * 空白的元凶之一。
+             */
+            val shared: Root by lazy { Root() }
         }
     }
 
@@ -127,7 +145,7 @@ sealed class MfNode : FileNode {
             if (e.isDir) {
                 folders[e.name] = MfDirNode(storageId, if (relPath.isEmpty()) e.name else "$relPath/${e.name}", e.name)
             } else if (e.mimeType.startsWith("audio/") || e.name.substringAfterLast('.', "").lowercase() in AUDIO_EXT) {
-                songs += songFor(e)
+                songs += songFor(relPath, e)
             }
         }
         loadedFolders = folders
