@@ -1,3 +1,22 @@
+# 留声机（质感文件增强版 · 音乐播放器插件分支）
+
+> **这是 [FoedusProgramme/Gramophone](https://github.com/FoedusProgramme/Gramophone) 的增强分支**，
+> 作为[质感文件增强版](https://github.com/xiaoxiaojiaxing/MaterialFiles)的音乐播放器插件发布。
+>
+> **本分支改动（v1.1.2-plugin.1）**
+> - **插件契约 v1**：宿主点开音频文件即由留声机播放（content:// 逐次授权，无需媒体库权限）
+> - **存储空间接入**：文件夹页新增「质感文件存储」，直接浏览/播放质感文件里配置的
+>   WebDAV / OpenList / SMB 等存储空间（宿主 IPluginHostService 数据面）
+> - **全面汉化**：界面与提示完整中文
+>
+> Releases 提供插件 APK（`Gramophone-plugin-*.apk`），搭配[质感文件增强版](https://github.com/xiaoxiaojiaxing/MaterialFiles/releases) v1.0.9+ 使用。
+> 插件文档：[接口文档](https://github.com/xiaoxiaojiaxing/MaterialFiles/blob/master/docs/PLUGIN_API.zh-CN.md) ·
+> [开发指南](https://github.com/xiaoxiaojiaxing/MaterialFiles/blob/master/docs/PLUGIN_DEVELOPMENT.zh-CN.md)
+
+---
+
+以下为上游 Gramophone 原始说明（beta 分支）。
+
 # Gramophone
 ![GitHub](https://img.shields.io/github/license/FoedusProgramme/Gramophone?style=flat-square&logoColor=white&labelColor=black&color=white)
 ![GitHub tag (with filter)](https://img.shields.io/github/v/tag/FoedusProgramme/Gramophone?style=flat-square&logoColor=white&labelColor=black&color=white)
