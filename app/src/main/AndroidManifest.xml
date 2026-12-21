@@ -33,6 +33,9 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="29"
         tools:ignore="ScopedStorage" />
+    <!-- 质感文件增强版插件契约 -->
+    <uses-permission android:name="me.zhanghai.android.files.permission.PLUGIN_HOST" />
+
     <!-- Run music playback service -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"
 	    tools:ignore="ForegroundServicesPolicy" />
@@ -123,6 +126,15 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data android:mimeType="vnd.android.cursor.dir/playlist" />
+            </intent-filter>
+
+            <!-- 插件通道：宿主（质感文件增强版）前台代发 VIEW 拉起播放单个音频 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="audio/*" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
             </intent-filter>
 
             <meta-data android:name="android.app.searchable"
@@ -278,6 +290,22 @@
 
         <service android:name=".ui.LyricWidgetService"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <!-- 质感文件增强版插件契约：三要素 -->
+        <service
+            android:name=".plugin.PluginService"
+            android:exported="true"
+            android:permission="me.zhanghai.android.files.permission.PLUGIN">
+            <intent-filter>
+                <action android:name="me.zhanghai.android.files.action.PLUGIN" />
+            </intent-filter>
+            <meta-data
+                android:name="me.zhanghai.android.files.plugin.API_VERSION"
+                android:value="1" />
+            <meta-data
+                android:name="me.zhanghai.android.files.plugin.NAME"
+                android:value="Gramophone 音乐播放器" />
+        </service>
 
         <activity
             android:name=".ui.fragments.settings.PlayerSettingsActivity"

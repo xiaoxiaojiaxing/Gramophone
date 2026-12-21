@@ -521,4 +521,16 @@
     <string name="settings_always_skip_previous">总是跳至上一曲</string>
     <string name="settings_always_skip_previous_summary">点按上一曲按钮时直接跳至上一首曲目，而非跳回开头</string>
     <string name="reverse_order">反向顺序</string>
+    <!-- 补译（崩溃报告/通用） -->
+    <string name="artist_time">艺术家：%1$s</string>
+    <string name="crash_gramophone_version">Gramophone 版本：%1$s</string>
+    <string name="crash_phone_brand">手机品牌：%1$s</string>
+    <string name="crash_phone_model">手机型号：%1$s</string>
+    <string name="crash_rtype">崩溃类型：%1$s</string>
+    <string name="crash_sdk_level">系统版本：%1$d</string>
+    <string name="crash_thread">线程：%1$s</string>
+    <string name="crash_time">时间：%1$s</string>
+    <string name="default_time">默认时间：%1$s</string>
+    <string name="gramophone_crashed">Gramophone 崩溃了</string>
+    <string name="upper_folder">上级文件夹</string>
 </resources>

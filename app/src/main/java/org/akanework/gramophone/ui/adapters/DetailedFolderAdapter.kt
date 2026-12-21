@@ -110,11 +110,17 @@ class DetailedFolderAdapter(
     val qTitle = fileNodePath.map { it?.lastOrNull() ?: "/" }
     private val liveData = if (isDetailed) mainActivity.reader.folderStructureFlow
     else mainActivity.reader.shallowFolderFlow
-    private val dataFlow = liveData.combineTransform(fileNodePath) { root, path ->
+    private val dataFlow = liveData.combineTransform(fileNodePath) { rawRoot, path ->
+        // 挂入"质感文件存储"根节点（宿主配置的 WebDAV/OpenList 等存储空间）
+        val root: FileNode = org.akanework.gramophone.plugin.MfNode.RootWrapper(
+            rawRoot, org.akanework.gramophone.plugin.MfNode.Root()
+        )
         var item: FileNode? = null
         if (path != null) {
             item = root
             for (path in path) {
+                // 存储树节点按需向宿主拉取目录（挂起安全：combineTransform 是挂起上下文）
+                (item as? org.akanework.gramophone.plugin.MfNode)?.ensureLoaded(context)
                 item = item?.folderList?.get(path)
             }
         }
@@ -134,6 +140,7 @@ class DetailedFolderAdapter(
             fileNodePath.emitOrDie(newPath)
             return@combineTransform // we will run again with new path soon
         }
+        (item as? org.akanework.gramophone.plugin.MfNode)?.ensureLoaded(context)
         emit(item)
     }.sharePauseableIn(CoroutineScope(Dispatchers.Default), WhileSubscribed(), replay = 1)
     private val folderFlow = dataFlow.combine(sortType) { item, sortType ->

@@ -62,6 +62,7 @@ android {
     }
 
     buildFeatures {
+        aidl = true // 质感文件增强版插件契约 AIDL
         buildConfig = true
         prefab = true
         compose = true

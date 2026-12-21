@@ -254,6 +254,13 @@ class MainActivity : BaseActivity() {
                 updateLibrary()
             } else onLibraryLoaded() // <-- when recreating activity due to rotation
         }
+        // 插件通道（质感文件增强版 VIEW 入口）：单个 content:// 音频无需媒体库权限，
+        // 不等库加载直接播放——否则权限弹窗会阻断插件播放（WSA 实测不合理点）
+        if (intent?.action == Intent.ACTION_VIEW && intent.data != null &&
+            (intent.type?.startsWith("audio/") == true || intent.data?.scheme == "content")
+        ) {
+            doPlayFromIntent(intent)
+        }
         // ViewPagerFragment will call reportFullyDrawn itself, for every other fragment we'll handle it
         // (this will happen on activity recreation with non-empty fragment backstack)
         if (supportFragmentManager.findFragmentById(R.id.fragment_viewpager) !is ViewPagerFragment)
@@ -570,6 +577,33 @@ class MainActivity : BaseActivity() {
                 startFragment(GeneralSubFragment()) {
                     putString("Id", id.toString())
                     putInt("Item", R.id.playlist)
+                }
+            } else if (intent.data != null &&
+                (intent.type?.startsWith("audio/") == true || intent.data?.scheme == "content")) {
+                // 插件通道：宿主（质感文件增强版）传入单个 content:// 音频 URI，立即播放
+                val uri = intent.data!!
+                val title = intent.getStringExtra("file_name")?.takeIf { it.isNotEmpty() }
+                    ?: uri.lastPathSegment ?: ""
+                controllerViewModel.addControllerCallback(lifecycle) { controller, _ ->
+                    val item = androidx.media3.common.MediaItem.Builder()
+                        .setMediaId("mf_file:$uri")
+                        .setUri(uri)
+                        .setRequestMetadata(
+                            androidx.media3.common.MediaItem.RequestMetadata.Builder()
+                                .setMediaUri(uri).build()
+                        )
+                        .setMediaMetadata(
+                            androidx.media3.common.MediaMetadata.Builder()
+                                .setTitle(title)
+                                .setIsPlayable(true)
+                                .setIsBrowsable(false)
+                                .build()
+                        )
+                        .build()
+                    controller.setMediaItem(item)
+                    controller.prepare()
+                    controller.play()
+                    dispose()
                 }
             }
         }
