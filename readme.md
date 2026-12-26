@@ -1,7 +1,14 @@
 # 留声机（质感文件增强版 · 音乐播放器插件分支）
 
-> **这是 [FoedusProgramme/Gramophone](https://github.com/FoedusProgramme/Gramophone) 的增强分支**，
-> 作为[质感文件增强版](https://github.com/xiaoxiaojiaxing/MaterialFiles)的音乐播放器插件发布。
+> **这是 [FoedusProgramme/Gramophone](https://github.com/FoedusProgramme/Gramophone) 的增强分支**。
+>
+> **⚠️ 插件路线已退役**：自[质感文件增强版](https://github.com/xiaoxiaojiaxing/MaterialFiles) **v1.1.0** 起，
+> 音频播放（同目录队列、后台播放、系统媒体控制、通知栏）已作为**本体能力内置**，
+> 点击音频文件即在质感文件内直接播放，**不再需要安装本插件**。本仓库保留为
+> 独立音乐播放器 fork（全中文），不再随宿主发版更新。
+>
+> <details>
+> <summary>历史插件说明（v1.1.2-plugin.1，配合宿主 v1.0.9–v1.0.10）</summary>
 >
 > **本分支改动（v1.1.2-plugin.1）**
 > - **插件契约 v1**：宿主点开音频文件即由留声机播放（content:// 逐次授权，无需媒体库权限）
@@ -12,6 +19,7 @@
 > Releases 提供插件 APK（`Gramophone-plugin-*.apk`），搭配[质感文件增强版](https://github.com/xiaoxiaojiaxing/MaterialFiles/releases) v1.0.9+ 使用。
 > 插件文档：[接口文档](https://github.com/xiaoxiaojiaxing/MaterialFiles/blob/master/docs/PLUGIN_API.zh-CN.md) ·
 > [开发指南](https://github.com/xiaoxiaojiaxing/MaterialFiles/blob/master/docs/PLUGIN_DEVELOPMENT.zh-CN.md)
+> </details>
 
 ---
 
